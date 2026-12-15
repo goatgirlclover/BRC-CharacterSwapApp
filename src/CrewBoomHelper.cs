@@ -15,6 +15,7 @@ using Reptile;
 using CrewBoom;
 using CrewBoomAPI; 
 using CrewBoom.Data;
+using CrewBoomMono;
 
 namespace CharacterSwapApp;
 
@@ -27,6 +28,20 @@ internal class CrewBoomHelper {
 
     public static bool IsNoCypherCharacter(Characters character) { 
         return !CharacterDatabase.HasCypherEnabledForCharacter(character);
+    }
+
+    public static bool IsLockedCharacter(Characters character) { 
+        if (!CharacterDatabase.GetFirstOrConfigCharacterId(character, out Guid guid)) return false;
+        if (!CharacterDatabase.GetCharacter(character, out CustomCharacter customCharacter)) return false;
+        if (customCharacter.StreamData.UnlockType == UnlockType.Locked) return true;
+        if (customCharacter.StreamData.UnlockType == UnlockType.Unlockable && CharacterSaveSlots.GetCharacterData(guid, out var progress))
+            return !progress.unlocked;
+        return false;
+    }
+
+    public static bool IsOutfitUnlocked(Characters character, int outfit) { 
+        if (character <= Characters.MAX || !CharacterDatabase.GetFirstOrConfigCharacterId(character, out Guid guid)) return true;
+        return OutfitUnlocks.IsOutfitUnlocked(guid, outfit);
     }
 
     public static string CustomCharacterName(Characters character) {

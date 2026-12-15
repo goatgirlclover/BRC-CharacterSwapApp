@@ -117,7 +117,13 @@ public class AppCharacterSwap : CustomApp {
             AppCharacterSwapList.SwapToStreamedCharacter(AppCharacterSwapList.currentStreamedCharacterGUID, newOutfit);
         } else {
             int currentPlayerOutfit = Core.Instance.SaveManager.CurrentSaveSlot.GetCharacterProgress(Player.character).outfit;
-            Player.SetOutfit((currentPlayerOutfit + 1) % 4);
+            int newOutfit = (currentPlayerOutfit + 1) % 4;
+            if (CharacterSwapPlugin.CrewBoomInstalled) {
+                while (newOutfit != currentPlayerOutfit && !CrewBoomHelper.IsOutfitUnlocked(Player.character, newOutfit)) {
+                    newOutfit = (newOutfit + 1) % 4;
+                }
+            }
+            Player.SetOutfit(newOutfit);
         }
     }
 
