@@ -24,6 +24,7 @@ public class AppCharacterSwap : CustomApp {
     private static int currentMoveStyleSkin = -1;
 
     private static bool AddedRecentButton = false;
+    private static bool AddedFavsButton = false;
 
     public static void Initialize() { 
         IconSprite = TextureUtility.LoadSprite(Path.Combine(dataDirectory, "CharacterSwap-icon.png")); 
@@ -92,6 +93,16 @@ public class AppCharacterSwap : CustomApp {
         if (CharacterSwapPlugin.CrewBoomInstalled) 
             AppCharacterSwapList.Instance?.RemoveAllButtons(); 
         
+        if (!AddedFavsButton && CharacterSwapConfig.favoriteCharacterNames.Count > 0) {
+            var nextButton = PhoneUIUtility.CreateSimpleButton("Favorite characters...");
+            nextButton.OnConfirm += () => { 
+                AppCharacterSwapList.Instance.AddFavCharacterButtons(); 
+                MyPhone.OpenApp(typeof(AppCharacterSwapList)); 
+            };
+            ScrollView.InsertButton(0, nextButton);
+            AddedFavsButton = true;
+        }
+        
         if (!AddedRecentButton && CharacterSwapConfig.showRecentCharacters.Value) {
             if (AppCharacterSwapList.RecentCharacters.Count > 1) {
                 var nextButton = PhoneUIUtility.CreateSimpleButton("Recent characters...");
@@ -99,7 +110,7 @@ public class AppCharacterSwap : CustomApp {
                     AppCharacterSwapList.Instance.AddRecentCharacterButtons(); 
                     MyPhone.OpenApp(typeof(AppCharacterSwapList)); 
                 };
-                ScrollView.InsertButton(0, nextButton);
+                ScrollView.InsertButton(AddedFavsButton ? 1 : 0, nextButton);
                 AddedRecentButton = true;
             }
         }

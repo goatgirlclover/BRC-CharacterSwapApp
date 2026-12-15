@@ -92,6 +92,23 @@ public class AppCharacterSwapList : CustomApp {
         return dictionary; 
     }
 
+    public static Dictionary<int, string> ListOfVanillaCharacters() {
+        Dictionary<int, string> dictionary = new Dictionary<int, string>(); 
+        for (int i = 0; i < (int)Characters.MAX; i++) {
+            int character = i;
+            if (CrewBoomHelper.IsCustomCharacter((Characters)character)) continue;
+
+            if (IsCharacterUnlocked((Characters)character)) {
+                dictionary[character] = GetVanillaCharacterName((Characters)character);
+            }
+        }
+        return dictionary; 
+    }
+
+    public static List<Dictionary<int, string>> ListOfAllCharacters() {
+        return new List<Dictionary<int, string>> { ListOfVanillaCharacters(), ListOfCustomCharacters() };
+    }
+
     public static void AddVanillaCharacterButtons(PhoneScrollView scrollView, bool customCheck) {
         for (int i = 0; i < (int)Characters.MAX; i++) {
             int character = i;
@@ -131,6 +148,43 @@ public class AppCharacterSwapList : CustomApp {
             foreach (var keyValuePair in characterSet) {
                 int character = keyValuePair.Key;
                 string characterName = keyValuePair.Value;
+
+                while (characterNames.Contains(characterName)) {
+                    characterName += "*";
+                }
+                buttons[characterName] = CreateButton(character, characterName.TrimEnd('*')); 
+                characterNames.Add(characterName);
+
+                if (CharacterSwapConfig.showRecentCharacters.Value && RecentCharacters.Count == 0) {
+                    if (character == (int)Player.character) { 
+                        RecentCharacters.Add(new RecentCharacterInfo((Characters)character, characterName)); 
+                    }
+                }
+            }
+
+            characterNames.Sort();
+            foreach (string name in characterNames) {
+                scrollView.AddButton(buttons[name]);
+            }
+        }
+    }
+
+    public static void AddFavCharacterButtons(PhoneScrollView scrollView) {
+        Dictionary<int, string> favCharacters = new Dictionary<int, string>();
+
+        foreach (Dictionary<int, string> characterSet in ListOfAllCharacters()) {
+            Dictionary<string, SimplePhoneButton> buttons = new Dictionary<string, SimplePhoneButton>();
+            List<string> characterNames = new List<string>();
+
+            foreach (var keyValuePair in characterSet) {
+                int character = keyValuePair.Key;
+                string characterName = keyValuePair.Value;
+                
+                bool isFavCharacter = false; 
+                foreach (var favCharName in CharacterSwapConfig.favoriteCharacterNames) {
+                    if (characterName.ToLower().Contains(favCharName.ToLower())) isFavCharacter = true;
+                }
+                if (!isFavCharacter) continue;
 
                 while (characterNames.Contains(characterName)) {
                     characterName += "*";
@@ -264,5 +318,6 @@ public class AppCharacterSwapList : CustomApp {
     public void AddCustomCharacterButtons() { AddCustomCharacterButtons(this.ScrollView); }
     public void AddStreamedCharacterButtons() { AddStreamedCharacterButtons(this.ScrollView); }
     public void AddRecentCharacterButtons() { AddRecentCharacterButtons(this.ScrollView); }
+    public void AddFavCharacterButtons() { AddFavCharacterButtons(this.ScrollView); }
     public void RemoveAllButtons() { this.ScrollView.RemoveAllButtons(); }
 }
