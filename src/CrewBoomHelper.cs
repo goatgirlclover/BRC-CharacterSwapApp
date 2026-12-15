@@ -20,7 +20,16 @@ using CrewBoomMono;
 namespace CharacterSwapApp;
 
 internal class CrewBoomHelper {
+    public static bool UsingLDCrewboom = false;
+    public static bool OutfitUnlocksSupported = false;
+
     public static int NumberOfCustomCharacters { get { return CharacterDatabase.NewCharacterCount; } }
+
+    public static void Initialize() {
+        try { UsingLDCrewboom = typeof(CrewBoom.Data.CustomCharacter).GetProperty("StreamData") != null; } 
+        catch (NullReferenceException) { UsingLDCrewboom = false; }
+        if (UsingLDCrewboom) OutfitUnlocksSupported = Type.GetType("CrewBoom.OutfitUnlocks") != null;
+    }
 
     public static bool IsCustomCharacter(Characters character) {
         return CharacterDatabase.GetCharacter(character, out CustomCharacter customCharacter);

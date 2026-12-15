@@ -118,7 +118,7 @@ public class AppCharacterSwap : CustomApp {
         } else {
             int currentPlayerOutfit = Core.Instance.SaveManager.CurrentSaveSlot.GetCharacterProgress(Player.character).outfit;
             int newOutfit = (currentPlayerOutfit + 1) % 4;
-            if (CharacterSwapPlugin.CrewBoomInstalled) {
+            if (CharacterSwapPlugin.CrewBoomInstalled && CrewBoomHelper.OutfitUnlocksSupported) {
                 while (newOutfit != currentPlayerOutfit && !CrewBoomHelper.IsOutfitUnlocked(Player.character, newOutfit)) {
                     newOutfit = (newOutfit + 1) % 4;
                 }

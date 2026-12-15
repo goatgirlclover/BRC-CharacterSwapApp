@@ -230,6 +230,7 @@ public class AppCharacterSwapList : CustomApp {
     }
 
     public static bool IsCustomCharacterUnlocked(Characters character) {
+        if (!CrewBoomHelper.UsingLDCrewboom) return true;
         return !CharacterSwapConfig.onlyUnlockedCharacters.Value || !CrewBoomHelper.IsLockedCharacter(character);
     }
 

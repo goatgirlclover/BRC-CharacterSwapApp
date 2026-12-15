@@ -41,6 +41,7 @@ public class CharacterSwapPlugin : BaseUnityPlugin
             if (plugin.Value.Metadata.GUID.Contains("CrewBoom") || plugin.Value.Metadata.GUID.Equals("CrewBoom"))
             { 
                 CrewBoomInstalled = true; 
+                CrewBoomHelper.Initialize();
                 Logger.LogInfo("CrewBoom found!");
             }
 
