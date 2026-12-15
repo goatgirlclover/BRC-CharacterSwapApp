@@ -85,7 +85,7 @@ public class AppCharacterSwapList : CustomApp {
         Dictionary<int, string> dictionary = new Dictionary<int, string>(); 
         for (int i = 0; i <= (int)Characters.MAX + CrewBoomHelper.NumberOfCustomCharacters; i++) {
             int nextCharacter = i;
-            if (CrewBoomHelper.IsCustomCharacter((Characters)nextCharacter)) {
+            if (CrewBoomHelper.IsCustomCharacter((Characters)nextCharacter) && IsCustomCharacterUnlocked((Characters)nextCharacter)) {
                 dictionary[nextCharacter] = CrewBoomHelper.CustomCharacterName((Characters)nextCharacter);
             }
         }
@@ -153,7 +153,10 @@ public class AppCharacterSwapList : CustomApp {
     }
 
     public static void AddRecentCharacterButtons(PhoneScrollView scrollView) {
-        foreach (RecentCharacterInfo rci in RecentCharacters) { scrollView.AddButton(CreateButton((int)rci.Character, rci.Name)); }
+        foreach (RecentCharacterInfo rci in RecentCharacters) { 
+            if (CharacterSwapPlugin.CrewBoomInstalled && CrewBoomHelper.IsCustomCharacter(rci.Character) && !IsCustomCharacterUnlocked(rci.Character)) continue;
+            scrollView.AddButton(CreateButton((int)rci.Character, rci.Name));
+        }
     }
 
     public static void AddStreamedCharacterButtons(PhoneScrollView scrollView) {
@@ -224,6 +227,10 @@ public class AppCharacterSwapList : CustomApp {
             CharacterProgress characterProgress = Core.Instance.SaveManager.CurrentSaveSlot.GetCharacterProgress((Characters)character);
             return !CharacterSwapConfig.onlyUnlockedCharacters.Value || characterProgress.unlocked || IsHiddenCharacter((Characters)character); 
         }
+    }
+
+    public static bool IsCustomCharacterUnlocked(Characters character) {
+        return !CharacterSwapConfig.onlyUnlockedCharacters.Value || !CrewBoomHelper.IsLockedCharacter(character);
     }
 
     public static bool IsHiddenCharacter(Characters character) {
