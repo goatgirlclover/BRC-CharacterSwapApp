@@ -28,7 +28,7 @@ internal class CrewBoomHelper {
     public static void Initialize() {
         try { UsingLDCrewboom = typeof(CrewBoom.Data.CustomCharacter).GetProperty("StreamData") != null; } 
         catch (NullReferenceException) { UsingLDCrewboom = false; }
-        if (UsingLDCrewboom) OutfitUnlocksSupported = Type.GetType("CrewBoom.OutfitUnlocks") != null;
+        if (UsingLDCrewboom) OutfitUnlocksSupported = typeof(CrewBoom.Data.CustomCharacter).Assembly.GetType("CrewBoom.OutfitUnlocks") != null;
     }
 
     public static bool IsCustomCharacter(Characters character) {
